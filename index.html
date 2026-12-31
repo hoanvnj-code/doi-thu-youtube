@@ -286,7 +286,7 @@ function detail(id){
   const v=V.find(x=>x.id===id); if(!v) return '<p>Không thấy video này trong dữ liệu.</p>';
   const a=ana[id]||{},s=tot(v),h=S.hooks[id],mx=Math.max(v.views,v.med),len=[...v.title].length;
   const lv=v.isNew?['thấp','video mới đăng, lượt xem còn đang lên']:v.n<15?['vừa',`kênh chỉ có ${v.n} video trong 90 ngày`]:v.collab?['vừa','video làm chung, có thể được kênh kia đẩy thêm']:['khá',`so với ${v.n} video cùng kênh, lượt xem đã làm tròn`];
-  const no='<p class="soft">Chưa phân tích. Tải file ở mục Nạp dữ liệu và gửi em.</p>';
+  const no='<p class="soft">Chưa phân tích. Dán lời ở mục Nạp dữ liệu rồi nhắn em.</p>';
   let hk;
   if(a.hook?.s) hk=dl([['Kiểu mở đầu',a.hook.type],['Lời hứa',a.hook.promise],['Bằng chứng',a.hook.proof],['Kế hoạch',a.hook.plan],['Câu đầu',a.hook.quote],['Nhận xét',a.hook.note]])+crit('hook',a.hook.s);
   else if(h?.text) hk=`<p>Đã có lời, chưa phân tích.${h.timed?'':' Phần dán không có mốc giờ, nên có thể dài hơn 30 giây.'}</p><div class="scr sm">${E(h.text)}</div>`;
@@ -313,7 +313,7 @@ function idea(){
   <h2>2 phương án để A/B test</h2>${ab.map(t=>`<div class="card"><h3>${E(t.what)}</h3>${dl([['Bản A',t.a],['Bản B',t.b],['Thử điều gì',t.test],['Đo gì',t.measure]])}</div>`).join('')}`;
 }
 function data(){
-  const P=pick(),done=p=>S.hooks[p.v.id]||ana[p.v.id]?.hook;
+  const P=pick();
   return `${saveOK?'':'<div class="warn"><b>Trình duyệt này không cho lưu.</b> Tải file ở bước 3 trước khi đóng.</div>'}
   <h2 style="margin-top:14px">1. Dán trang kênh</h2><p class="soft sm">Làm trên máy tính, bằng Chrome.</p>
   <ol class="st"><li>Bấm “Mở trang” ở kênh bên dưới.</li><li>Kéo xuống tới khi thấy video “3 tháng trước”.</li><li>Bấm <b>Ctrl + A</b> rồi <b>Ctrl + C</b>.</li><li>Quay lại đây, bấm vào khung rồi <b>Ctrl + V</b>.</li></ol>
@@ -322,12 +322,18 @@ function data(){
   <h2>2. Lời 30 giây đầu</h2><p class="soft sm">Mỗi kênh 1 video thắng lớn nhất. Dán xong trang kênh nào thì video của kênh đó hiện ở đây.</p>
   <ol class="st"><li>Mở video, bấm “Mô tả” (Description).</li><li>Kéo xuống, bấm “Hiện bản chép lời” (Show transcript).</li><li>Bôi đen từ 0:00 tới 0:30, chép, dán vào ô.</li></ol>
   ${P.map(p=>`<div class="card"><b>${E(p.v.title)}</b><p class="soft sm">${E(p.c.h)}, ${X(p.v.x)}${real(p.v.id)?` · <a href="${url(p.v.id)}" target="_blank" rel="noopener">Mở video</a>`:''}</p>${ana[p.v.id]?.hook?'<span class="tag">Đã phân tích</span>':`<textarea rows="3" data-hk="${E(p.v.id)}" aria-label="Lời 30 giây đầu" placeholder="Dán lời ở đây">${E(S.hooks[p.v.id]?.text||'')}</textarea><p class="sm soft" data-hs="${E(p.v.id)}">${hs(p.v.id)}</p><button class="cp" data-nohk="${E(p.v.id)}">Video này không có bản chép lời</button>`}</div>`).join('')}
-  <h2>3. Gửi em phân tích</h2><p class="sm">Đã có lời của ${P.filter(done).length}/${CH.length} video. Chưa đủ vẫn gửi được.</p>
-  <ol class="st"><li>Bấm nút dưới để tải 1 file.</li><li>Chụp màn hình bảng ảnh bên dưới.</li><li>Gửi cả hai cho em trong chat.</li></ol>
-  <button class="btn" data-exp>Tải file gửi em</button>
+  <h2>3. Nhờ em phân tích</h2><p class="sm">App chỉ tính được số. Còn vì sao tiêu đề, ảnh và câu mở đầu hút người xem thì em phải đọc rồi viết.</p>
+  <div class="card" id="b3" aria-live="polite">${step3()}</div>
+  <p class="sm"><b>Cách dễ nhất:</b> nhắn em trong chat “Anh dán xong rồi”. Em mở app trong đúng Chrome này để đọc phần đã dán, không cần tải gì.</p>
+  <details><summary>Cách khác: gửi file</summary><p class="sm">File chứa danh sách video đã dán (tên, lượt xem, ngày đăng) và lời mở đầu, không có gì khác. Bấm nút để tải, rồi gửi file đó cho em trong chat.</p><button class="btn o" data-exp>Tải file gửi em</button></details>
+  <h3 style="margin-top:22px">Ảnh của các video em sẽ xem</h3>
   <div class="tg">${P.map(p=>`<figure><div class="big">${img(p.v.id,1)}</div><figcaption>${E(p.c.h)}: ${E(p.v.title)}</figcaption></figure>`).join('')}</div>
   <details><summary>Nạp file em gửi lại, hoặc xoá dữ liệu</summary><p class="sm">Chọn file .json em gửi:</p><input type="file" id="imp" accept=".json,application/json" aria-label="Chọn file dữ liệu"><p style="margin-top:16px"><button class="btn o" data-del>${confirmDel?'Bấm lần nữa để xoá hết phần anh đã dán':'Xoá dữ liệu đã dán'}</button></p></details>
   <details><summary>App tính như thế nào</summary><ul class="sm"><li>Outlier là lượt xem chia cho trung vị của kênh trong khoảng 90 ngày. App tự tính, không phải số của YouTube.</li><li>YouTube làm tròn lượt xem và ngày đăng, nên các số chỉ gần đúng.</li><li>Video cũ có nhiều thời gian gom lượt xem hơn. Khi hai video sát nhau, hãy xem thêm lượt xem mỗi ngày.</li><li>Tin cậy cao: từ 10 video, 3 kênh trở lên, và nhóm video thấp ít có đặc điểm đó. Vừa: từ 5 video, 2 kênh. Còn lại là thấp.</li><li>Số liệu và ảnh thuộc về các kênh và YouTube. Key hay mật khẩu đều không cần.</li></ul></details>`;
+}
+function step3(){
+  const P=pick(),nm=a=>a.map(p=>E(p.c.h)).join(', '),old=P.filter(p=>ana[p.v.id]?.hook),rest=P.filter(p=>!ana[p.v.id]?.hook),nw=rest.filter(p=>S.hooks[p.v.id]?.text),no=rest.filter(p=>S.hooks[p.v.id]?.why),miss=CH.length-old.length-nw.length-no.length;
+  return `<p><b>${nw.length?`Đã có lời mới của ${nw.length} video: ${nm(nw)}.`:'Chưa có lời mới nào.'}</b></p><p class="sm">${nw.length?`Em sẽ phân tích ${nw.length>1?'các video':'video'} này. `:''}${miss?`Còn ${miss} kênh chưa có lời. Có của kênh nào thì em làm kênh đó, không cần đợi đủ.`:'Đủ các kênh rồi.'}</p>${no.length?`<p class="soft sm">Không có bản chép lời: ${nm(no)}. Em chỉ xem tiêu đề và ảnh.</p>`:''}${old.length?`<p class="soft sm">Đã phân tích xong: ${nm(old)}.</p>`:''}`;
 }
 function hs(id){const h=S.hooks[id];if(!h)return 'Chưa có lời.';if(h.why)return 'Đã ghi: '+E(h.why)+'.';return `Đã lưu ${h.words} từ${h.timed?', cắt tới 0:30':'. Không thấy mốc giờ, app lấy đoạn đầu'}.`}
 const TAB={tong:['Tổng quan',overview],video:['Video',list],ytuong:['Ý tưởng',idea],nap:['Nạp dữ liệu',data]};
@@ -353,7 +359,7 @@ function paste(html,text){
 }
 document.addEventListener('paste',e=>{const z=e.target.closest?.('#pz'); if(!z) return; e.preventDefault(); paste(e.clipboardData.getData('text/html'),e.clipboardData.getData('text/plain')); render(true); $('#pz').scrollIntoView?.({block:'center'})});
 document.addEventListener('beforeinput',e=>{if(e.target.id==='pz') e.preventDefault()});
-document.addEventListener('input',e=>{const id=e.target.dataset?.hk; if(!id) return; const t=e.target.value; if(t.trim()) S.hooks[id]={...Core.hook(t),at:new Date().toISOString()}; else delete S.hooks[id]; save(); document.querySelector(`[data-hs="${id}"]`).innerHTML=hs(id)});
+document.addEventListener('input',e=>{const id=e.target.dataset?.hk; if(!id) return; const t=e.target.value; if(t.trim()) S.hooks[id]={...Core.hook(t),at:new Date().toISOString()}; else delete S.hooks[id]; save(); document.querySelector(`[data-hs="${id}"]`).innerHTML=hs(id);const b=$('#b3');if(b) b.innerHTML=step3()});
 document.addEventListener('change',e=>{
   const f=e.target.dataset?.f; if(f){F[f]=e.target.value;lim=40;render(true);return}
   if(e.target.id==='imp'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='doi-thu-youtube') throw 0;for(const c in j.raw||{}) if(!S.raw[c]||j.raw[c].at>=S.raw[c].at) S.raw[c]=j.raw[c];Object.assign(S.hooks,j.hooks||{});for(const k of ['ideas','ab']) if(j[k]) S[k]=j[k];if(j.ana) S.ana={...(S.ana||{}),...j.ana};save();build();msg='<div class="warn"><b>Đã nạp file.</b></div>'}catch(x){msg='<div class="warn"><b>File này không đúng loại.</b> Chọn file .json em gửi.</div>'}render()};r.readAsText(e.target.files[0])}
