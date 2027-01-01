@@ -78,6 +78,7 @@ header>span{white-space:nowrap}header .cp{padding:7px 10px}
 .ck{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--soft);background:none;padding:0;line-height:1;position:relative}.ck::after{content:"";position:absolute;inset:-9px}.ck[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0B1A2E;font-weight:600}
 .tx{flex:1;text-align:left;background:none;border:0;padding:4px 0;min-width:0}.tx span,.tx small{display:block}.tx small{color:var(--soft)}.tx small span{display:inline}.dn .tx>span,.dn>span{text-decoration:line-through;color:var(--soft)}
 .bd{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(158px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.card+.bd{margin-top:14px}
 .co{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--mute);border-radius:12px;padding:10px 8px;min-height:190px}.co h3{font-size:16px;padding:0 3px 6px}
 .co.s-pack,.co.s-script{border-top-color:#D9A441}.co.s-rec,.co.s-edit{border-top-color:#C9694A}.co.s-ready,.co.s-pub{border-top-color:var(--acc)}
 .em{font-size:13px;color:var(--soft);border:1.5px dashed var(--line);border-radius:10px;padding:14px 8px;text-align:center;margin:0}
@@ -349,9 +350,9 @@ function judge(vids,today){
       :w('ctr')?['Nhiều người thấy nhưng ít người bấm.','Thử đổi tiêu đề hoặc thumbnail.']
       :w('keep')?['Người xem bấm vào rồi rời sớm hơn mọi khi.','Video sau vào việc nhanh hơn, bỏ đoạn dài.']
       :w('imp')?['YouTube ít đưa video này ra, còn ảnh và nội dung vẫn ổn.','Giữ thumbnail. Xem lại chủ đề hoặc thời điểm đăng.']
-      :v.st==='up'?['Vượt mức thường, không có bước nào yếu.','Làm tiếp một video cùng chủ đề.']
-      :v.st==='down'?['Thấp hơn mức thường.',v.imp==null?'Thêm cột lượt hiển thị và tỷ lệ bấm để biết vướng ở đâu.':'Xem lại chủ đề.']
-      :w('sub1k')?['Lượt xem ổn nhưng ít người đăng ký.','Nói rõ vì sao nên theo dõi kênh.']:['Ngang mức thường.','Chưa cần làm gì.']}
+      :v.st==='up'?[v.imp==null?'':'Không có bước nào yếu.','Làm tiếp một video cùng chủ đề.']
+      :v.st==='down'?['',v.imp==null?'Cần lượt hiển thị và tỷ lệ bấm từ YouTube Studio để biết vướng ở đâu.':'Các bước đều ổn, nên xem lại chủ đề.']
+      :w('sub1k')?['Lượt xem ổn nhưng ít người đăng ký.','Nói rõ vì sao nên theo dõi kênh.']:['','Chưa cần làm gì.']}
   return {vids:A.sort((p,q)=>(q.pub||'')<(p.pub||'')?-1:(q.pub||'')>(p.pub||'')?1:0),U}}
 /* 3 việc nên làm tiếp */
 function next(J,prev,gap){
